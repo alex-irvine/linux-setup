@@ -27,7 +27,7 @@ class ObservedMigration(MigrationService):
 def import_while_observing(root, held, release, entered, hold):
     root = Path(root)
     service = MemoryService(MarkdownStore(root / "vault", root / "state"), MemoryIndex(root / "state" / "memory.sqlite3"))
-    ObservedMigration(service, root / "state", root / "archive", root / "hermes", root / "claude", root / "project_map.json",
+    ObservedMigration(service, root / "state", root / "archive", root / "hermes", root / "claude",
                       held=held, release=release, entered=entered, hold=hold).import_local("locked")
 
 
@@ -36,9 +36,8 @@ def test_same_batch_lock_blocks_second_process_and_preserves_immutable_snapshot(
     archive.mkdir(); hermes.mkdir(); claude.mkdir()
     for number in range(2):
         (archive / f"fixture-{number}.md").write_text(f"Synthetic migration fixture {number}.", encoding="utf-8")
-    (tmp_path / "project_map.json").write_text("{}", encoding="utf-8")
     service = MemoryService(MarkdownStore(tmp_path / "vault", tmp_path / "state"), MemoryIndex(tmp_path / "state" / "memory.sqlite3"))
-    migration = MigrationService(service, tmp_path / "state", archive, hermes, claude, tmp_path / "project_map.json")
+    migration = MigrationService(service, tmp_path / "state", archive, hermes, claude)
     migration.snapshot("locked")
     manifest_path = tmp_path / "state" / "snapshots" / "locked" / "manifest.json"
     manifest_bytes = manifest_path.read_bytes()

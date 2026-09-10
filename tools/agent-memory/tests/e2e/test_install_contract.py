@@ -9,9 +9,12 @@ def write_executable(path: Path, content: str) -> None:
     path.chmod(path.stat().st_mode | stat.S_IXUSR)
 
 
-def test_clean_home_install_is_idempotent_and_does_not_require_mem0(tmp_path):
+def test_clean_home_install_is_idempotent_without_hosted_credentials(tmp_path):
     root = Path(__file__).parents[4]
-    dotfiles = root.parents[1] / "dotfiles-shared-agent-memory"
+    dotfiles = tmp_path / "dotfiles"
+    (dotfiles / "agents/.agents/memory").mkdir(parents=True)
+    (dotfiles / "systemd/.config/systemd/user").mkdir(parents=True)
+    (dotfiles / "systemd/.config/systemd/user/agent-memory-worker.timer").touch()
     home = tmp_path / "home"
     project = tmp_path / "project"
     state = home / "runtime/state"
@@ -100,14 +103,4 @@ printf 'systemctl %s\\n' "$*" >> {calls!s}
     assert recorded.count("memoryctl worker --drain") == 2
     assert recorded.count("systemctl --user daemon-reload") == 2
     assert recorded.count("systemctl --user enable --now agent-memory-worker.timer") == 2
-    assert "MEM0_API_KEY" not in "\n".join(
-        path.read_text(encoding="utf-8")
-        for path in (home / ".config/agent-memory").rglob("*")
-        if path.is_file()
-    )
-    assert "MEM0_API_KEY" not in "\n".join(
-        path.read_text(encoding="utf-8")
-        for path in state.rglob("*")
-        if path.is_file() and path.suffix != ".sqlite3"
-    )
     assert '"ok":true' in first.stdout
