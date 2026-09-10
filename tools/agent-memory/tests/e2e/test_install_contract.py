@@ -103,4 +103,6 @@ printf 'systemctl %s\\n' "$*" >> {calls!s}
     assert recorded.count("memoryctl worker --drain") == 2
     assert recorded.count("systemctl --user daemon-reload") == 2
     assert recorded.count("systemctl --user enable --now agent-memory-worker.timer") == 2
+    assert not any((home / ".config/agent-memory").iterdir())
+    assert not any(state.iterdir())
     assert '"ok":true' in first.stdout
