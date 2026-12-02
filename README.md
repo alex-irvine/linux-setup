@@ -38,8 +38,8 @@ Sudo password cached for pacman/yay.
    do not run its standalone installer over the Stow-managed adapters.
 3. Installs apps + CLIs: yay, Go, Node, Neovim, Nerd Fonts, Rust,
    tree-sitter, Oh My Zsh, tmux + tpm, Chrome, Docker, kubectl, helm,
-   k9s, flux, bottom, earlyoom, Evolution + ews, git/gh, lazygit, tig,
-   Beekeeper, Remmina, LibreOffice, az cli, Copilot CLI, gonzo, logcli,
+   k9s, flux, bottom, earlyoom, GNOME keyring, Thunderbird, git/gh, lazygit,
+   tig, Beekeeper, Remmina, LibreOffice, az cli, Copilot CLI, gonzo, logcli,
    Better Stack CLI (signs in through the browser; skipped when already
    signed in), yq, air.
 4. Pulls private `lazyorc` + `lazyfleet` releases via gh.

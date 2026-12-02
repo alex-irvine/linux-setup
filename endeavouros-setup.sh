@@ -70,13 +70,10 @@ echo "==== Clearing default configs that conflict with stow ===="
 # files at $HOME root. Skip anything already symlinked (re-run safe).
 for d in ~/.config/sway ~/.config/mako ~/.config/foot \
   ~/.config/nvim ~/.config/tmuxinator \
-  ~/.config/gtk-3.0 ~/.config/gtk-4.0 \
-  ~/.config/evolution/sources ~/.config/evolution/signatures \
-  ~/.config/evolution/mail/folders ~/.config/evolution/mail/views; do
+  ~/.config/gtk-3.0 ~/.config/gtk-4.0; do
   [ -L "$d" ] || rm -rf "$d"
 done
-for f in ~/.zshrc ~/.tmux.conf ~/.taskrc \
-  ~/.config/evolution/mail/state.ini; do
+for f in ~/.zshrc ~/.tmux.conf ~/.taskrc; do
   [ -L "$f" ] || rm -f "$f"
 done
 
@@ -86,11 +83,29 @@ bash "$SCRIPT_DIR/bugwarrior-setup.sh"
 
 echo "==== Stowing dotfiles ===="
 cd ~/dotfiles
-stow --target="$HOME" --restow agents evolution foot git gtk k9s lazydiff lazygit mako nvim opencode sway systemd tmux tmuxinator waybar zsh
+stow --target="$HOME" --restow agents foot git gtk k9s lazydiff lazygit mako nvim opencode sway systemd tmux tmuxinator waybar zsh
 stow --no-folding --target="$HOME" --restow claude
 # ~/.codex holds Codex's own auth, sessions and caches, so only the tracked
 # files are linked into it.
 stow --no-folding --target="$HOME" --restow codex
+# Thunderbird: register a fixed profile path before the first launch so the
+# stowed user.js lands in the profile Thunderbird actually uses. Without an
+# install lock, Thunderbird ignores Default=1 and creates its own
+# <random>.default-release profile, so the lock is written too.
+# FDC34C9F024745EB is Thunderbird's hash of its install directory
+# /usr/lib/thunderbird; it is the same on every Arch install. Thunderbird
+# rewrites both files itself, so they are generated here rather than stowed.
+# --no-folding keeps the profile (mail, tokens, caches) out of the repo.
+mkdir -p ~/.thunderbird/default
+if [ ! -f ~/.thunderbird/profiles.ini ]; then
+  printf '%s\n' '[Profile0]' 'Name=default' 'IsRelative=1' 'Path=default' \
+    'Default=1' '' '[InstallFDC34C9F024745EB]' 'Default=default' 'Locked=1' \
+    '' '[General]' 'StartWithLastProfile=1' 'Version=2' \
+    > ~/.thunderbird/profiles.ini
+  printf '%s\n' '[FDC34C9F024745EB]' 'Default=default' 'Locked=1' \
+    > ~/.thunderbird/installs.ini
+fi
+stow --no-folding --target="$HOME" --restow thunderbird
 cd -
 
 echo "==== Setting dark color-scheme (dconf) ===="
@@ -320,20 +335,29 @@ echo "==== Installing Bottom (btm) ===="
 sudo pacman -S --noconfirm --needed bottom
 
 ###########################################################
-# Email + Calendar: Evolution + evolution-ews
-#
-# Native EWS client for on-prem Exchange (pre-IMAP). Stores
-# credentials via libsecret/GNOME keyring, not plaintext.
-# Add account via Edit > Accounts; type = Exchange Web Services.
+# Secret Service keyring
 #
 # gnome-keyring = Secret Service daemon (no GNOME DE required).
 # seahorse = GUI to inspect/rename keyrings.
 # PAM auto-unlock wired via etc/pam.d/login (applied by
-# apply-etc.sh). First Evolution launch: set keyring password
-# equal to login password so it unlocks silently every login.
+# apply-etc.sh). Set the keyring password equal to the login
+# password so it unlocks silently every login.
 ###########################################################
-echo "==== Installing Evolution + evolution-ews ===="
-sudo pacman -S --noconfirm --needed evolution evolution-ews gnome-keyring seahorse libsecret
+echo "==== Installing GNOME keyring ===="
+sudo pacman -S --noconfirm --needed gnome-keyring seahorse libsecret
+
+###########################################################
+# Email: Thunderbird
+#
+# Microsoft 365 work mail uses the Microsoft Graph account type;
+# Exchange Online blocks EWS for third-party clients. Gmail and
+# Hotmail use IMAP with OAuth2 sign-in. Thunderbird does not sync
+# Microsoft 365 calendar or contacts yet; use Outlook on the web.
+# Profile and stowed user.js are set up in the stow step above.
+###########################################################
+echo "==== Installing Thunderbird ===="
+sudo pacman -S --noconfirm --needed thunderbird
+xdg-mime default org.mozilla.Thunderbird.desktop x-scheme-handler/mailto
 
 ###########################################################
 # LazyGit
