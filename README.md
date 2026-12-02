@@ -39,7 +39,9 @@ Sudo password cached for pacman/yay.
 3. Installs apps + CLIs: yay, Go, Node, Neovim, Nerd Fonts, Rust,
    tree-sitter, Oh My Zsh, tmux + tpm, Chrome, Docker, kubectl, helm,
    k9s, flux, bottom, earlyoom, Evolution + ews, git/gh, lazygit, tig,
-   Beekeeper, Remmina, LibreOffice, az cli, Copilot CLI, gonzo, logcli, yq, air.
+   Beekeeper, Remmina, LibreOffice, az cli, Copilot CLI, gonzo, logcli,
+   Better Stack CLI (signs in through the browser; skipped when already
+   signed in), yq, air.
 4. Pulls private `lazyorc` + `lazyfleet` releases via gh.
 5. Runs `claude-setup.sh` — installs Claude Code CLI, rtk, marketplaces
    (caveman, claude-plugins-official, claude-hud), plugins. Then installs

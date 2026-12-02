@@ -477,6 +477,37 @@ mapping:
 EOF
 
 ###########################################################
+# Better Stack CLI
+#
+# Installed with Better Stack's own installer from betterstack.sh. It downloads
+# the latest release for this machine, checks the archive against that
+# release's SHA256SUMS and puts `betterstack` in ~/.local/bin. After that the
+# CLI updates itself with `betterstack update`, so re-runs skip the install.
+#
+# BETTERSTACK_NO_MODIFY_PATH=1 stops the installer appending a PATH line to
+# ~/.zshrc, ~/.bashrc and ~/.profile. ~/.zshrc is a symlink into ~/dotfiles,
+# so the line would land in the repo; the stowed ~/.zshrc already puts
+# ~/.local/bin on PATH.
+#
+# Sign-in opens the browser and saves the session in ~/.config/betterstack.
+# It is skipped when `whoami` already succeeds. A failed sign-in does not stop
+# the rest of setup; run `betterstack signin` later.
+###########################################################
+echo "==== Installing Better Stack CLI ===="
+if [ ! -x "$HOME/.local/bin/betterstack" ]; then
+  betterstack_installer="$(mktemp)"
+  curl -fsSL https://betterstack.sh -o "$betterstack_installer"
+  BETTERSTACK_NO_MODIFY_PATH=1 sh "$betterstack_installer"
+  rm -f "$betterstack_installer"
+fi
+
+echo "==== Signing in to Better Stack CLI ===="
+if ! "$HOME/.local/bin/betterstack" whoami --non-interactive >/dev/null 2>&1; then
+  "$HOME/.local/bin/betterstack" signin ||
+    echo "Better Stack sign-in did not finish; run 'betterstack signin' later."
+fi
+
+###########################################################
 # yq (YAML processor)
 ###########################################################
 echo "==== Installing yq ===="
