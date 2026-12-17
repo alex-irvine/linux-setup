@@ -28,7 +28,7 @@ Sudo password cached for pacman/yay.
 1. pacman base tools + `github-cli` → `gh auth login` (gates dotfiles clone).
 2. Clones `~/dotfiles` and `~/Proj/super-mezzanine` before Stow. The latter
    owns the 19 Superpowers workflow skills; dotfiles supplies directory links
-   and the OpenCode primary-agent adapter. It then stows every package (sway, foot, mako, nvim,
+   and the OpenCode primary-agent adapter. It then stows every package (sway, foot, ghostty, mako, nvim,
    tmux, tmuxinator, waybar, zsh, gtk, systemd, git, k9s, lazygit,
    **agents**, **claude**, **opencode**, **codex**, **hermes**).
    Installs Bugwarrior with its pinned Python environment and the ClickUp

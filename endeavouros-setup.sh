@@ -65,10 +65,10 @@ echo "==== Cloning repos ===="
 bash "$SCRIPT_DIR/clone-repos.sh"
 
 echo "==== Clearing default configs that conflict with stow ===="
-# sway/foot/mako/nvim auto-create config dirs on first launch; clear
+# sway/foot/ghostty/mako/nvim auto-create config dirs on first launch; clear
 # them so stow can take over. Also drop the stale per-tool config
 # files at $HOME root. Skip anything already symlinked (re-run safe).
-for d in ~/.config/sway ~/.config/mako ~/.config/foot \
+for d in ~/.config/sway ~/.config/mako ~/.config/foot ~/.config/ghostty \
   ~/.config/nvim ~/.config/tmuxinator \
   ~/.config/gtk-3.0 ~/.config/gtk-4.0; do
   [ -L "$d" ] || rm -rf "$d"
@@ -83,7 +83,7 @@ bash "$SCRIPT_DIR/bugwarrior-setup.sh"
 
 echo "==== Stowing dotfiles ===="
 cd ~/dotfiles
-stow --target="$HOME" --restow agents foot git gtk k9s lazydiff lazygit mako nvim opencode sway systemd tmux tmuxinator waybar zsh
+stow --target="$HOME" --restow agents foot ghostty git gtk k9s lazydiff lazygit mako nvim opencode sway systemd tmux tmuxinator waybar zsh
 stow --no-folding --target="$HOME" --restow claude
 # ~/.codex holds Codex's own auth, sessions and caches, so only the tracked
 # files are linked into it.
@@ -129,6 +129,12 @@ fi
 ###########################################################
 echo "==== Installing yay utils ===="
 yay -S --noconfirm --needed bluetuith wl-clip-persist xleak-bin sesh-bin wlctl-bin
+# Ghostty is the default terminal (sway's $term). The nightly build, not Arch's
+# extra/ghostty: nightly is the build verified to keep following clipboard
+# changes made outside it, and Claude Code draws inline image thumbnails in it
+# via the kitty graphics protocol (foot, the fallback, cannot show them). The
+# AUR package repackages Ghostty's official nightly release from GitHub.
+yay -S --noconfirm --needed ghostty-nightly-bin
 
 ###########################################################
 # Golang
