@@ -139,12 +139,14 @@ sudo pacman -S --noconfirm --needed go
 ###########################################################
 # .NET SDK
 # Host SDK powers nvim LSP (Roslyn) navigation/analysis across all repos.
-# Latest SDK builds older target frameworks (net7-net10); global.json pins
-# use rollForward: latestMajor so they roll up to it. Dev containers still
-# own run/debug per project's dotnet version. aspnet-runtime for web projects.
+# Latest SDK builds older target frameworks (net7-net10); most repos' global.json
+# use rollForward: latestMajor so they roll up to it. Repos whose host and dev
+# container share bin/obj pin their container's SDK instead (Assets: 9.0), so
+# that SDK is installed too. Dev containers still own run/debug per project's
+# dotnet version. aspnet-runtime for web projects.
 ###########################################################
 echo "==== Installing .NET SDK ===="
-sudo pacman -S --noconfirm --needed dotnet-sdk aspnet-runtime
+sudo pacman -S --noconfirm --needed dotnet-sdk dotnet-sdk-9.0 aspnet-runtime
 
 ###########################################################
 # Node.js + npm
