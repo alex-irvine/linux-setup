@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- This is a **separate plan from the cross-provider memory design** (`agent-lib/docs/2026-07-21-cross-provider-memory-design.md`) — no technical overlap, evaluated only via the same hosted-vs-self-hosted methodology. Do not merge these.
+- This is a **separate plan from the local-memory design** (`agent-lib/docs/2026-07-21-cross-provider-memory-design.md`) — no technical overlap, evaluated only via the same hosted-vs-self-hosted methodology. Do not merge these.
 - The API key is a secret: lives only in `~/.hermes/.env` (gitignored, covered by the working `hermes-backup.timer`), never in any repo.
 - Obtaining the API key is a manual, external, human-only step (account signup) — cannot be scripted.
 - OpenCode must authenticate too, without duplicating the raw key into a second file: `firecrawl-setup.sh` seeds `firecrawl-cli`'s own stored-credentials store from `~/.hermes/.env` at setup time, keeping that one file the sole source of truth (see Task 1).
@@ -753,7 +753,7 @@ Expected: at least 2 credits consumed total (1 from Task 1 Step 6, 1 from this s
 
 - [x] **Step 3: Set a monitoring reminder**
 
-Same discipline as the mem0 design doc: the "fits comfortably in free tier" conclusion is reasoned from zero historical usage + moderate realistic estimates, not measured over a full month. Check the Firecrawl dashboard's credit usage after a few weeks of normal use. If ever exceeded, the escalation path is Hobby ($16/mo, 5,000 credits) before ever reconsidering self-hosting — and self-hosting should only be reconsidered with a backup/restore story designed up front, per the same standard set in the memory design doc.
+The "fits comfortably in free tier" conclusion is reasoned from zero historical usage + moderate realistic estimates, not measured over a full month. Check the Firecrawl dashboard's credit usage after a few weeks of normal use. If ever exceeded, the escalation path is Hobby ($16/mo, 5,000 credits) before ever reconsidering self-hosting — and self-hosting should only be reconsidered with a backup/restore story designed up front, per the same standard set in the memory design doc.
 
 ---
 
